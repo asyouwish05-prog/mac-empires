@@ -13,7 +13,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box}body{margin:0;font-size:14px}[hidden]{display:none!important}img{max-width:100%}</style>
-<script>window.EMP_BUILD="20261104194946";</script>
+<script>window.EMP_BUILD="20261127184833";</script>
 </head>
 <body>
 <title>McDonald's EMPIRES</title>
@@ -70,7 +70,7 @@ button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px
 .tools { position: absolute; top: 12px; right: max(12px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 8px; z-index: 4; }
 .tools.left { right: auto; left: max(12px, env(safe-area-inset-left, 0px)); }
 .tool { width: 46px; height: 46px; border-radius: 50%; background: rgba(27,23,18,.92); border: 1px solid var(--gold); color: var(--gold-hi); font-family: var(--font-display); font-weight: 800; font-size: 15px; display: grid; place-items: center; box-shadow: 0 4px 14px rgba(0,0,0,.5); position: relative; }
-.tool small { position: absolute; bottom: -15px; left: 50%; transform: translateX(-50%); font-family: var(--font-body); font-weight: 500; font-size: 9px; color: var(--muted); white-space: nowrap; letter-spacing: .05em; text-shadow: 0 1px 3px #000; }
+.tool small { position: absolute; bottom: -16px; left: 50%; transform: translateX(-50%); font-family: var(--font-body); font-weight: 500; font-size: 9px; color: var(--paper); white-space: nowrap; letter-spacing: .05em; background: rgba(13,12,10,0.72); padding: 0 5px; border-radius: 3px; line-height: 14px; }
 .tool.on { background: var(--crimson); color: #fff; }
 .tools .tool + .tool { margin-top: 10px; }
 
@@ -520,10 +520,10 @@ function paint() {
   if (G) ctx.clearRect(0, 0, W, H);
   else {
     const g = ctx.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, Math.max(W, H) * 0.8);
-    g.addColorStop(0, '#17140f'); g.addColorStop(1, '#0b0a08');
+    g.addColorStop(0, MT().bg0); g.addColorStop(1, MT().bg1);
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     const step = steps.find(st => st * view.s >= 64) || 20000;
-    ctx.strokeStyle = 'rgba(212,175,55,0.07)'; ctx.lineWidth = 1;
+    ctx.strokeStyle = MT().grid; ctx.lineWidth = 1;
     ctx.beginPath();
     for (let x = Math.floor(wx(0) / step) * step; x <= wx(W); x += step) { const p = Math.round(sx(x)) + .5; ctx.moveTo(p, 0); ctx.lineTo(p, H); }
     for (let y = Math.floor(wy(0) / step) * step; y <= wy(H); y += step) { const p = Math.round(sy(y)) + .5; ctx.moveTo(0, p); ctx.lineTo(W, p); }
@@ -532,7 +532,7 @@ function paint() {
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       const fs = Math.max(13, Math.min(30, view.s * 180));
       ctx.font = '800 ' + fs + 'px ' + fontVar('--font-display');
-      ctx.fillStyle = 'rgba(239,230,208,0.09)';
+      ctx.fillStyle = MT().district;
       DISTRICTS.forEach(([n, la, lo]) => { const [px, py] = P(la, lo); ctx.fillText(n.split('').join(' '), px, py); });
     }
   }
@@ -542,13 +542,13 @@ function paint() {
   tctx.setTransform(DPR, 0, 0, DPR, 0, 0); tctx.clearRect(0, 0, W, H);
   rctx.setTransform(DPR, 0, 0, DPR, 0, 0); rctx.clearRect(0, 0, W, H);
   if (live.length) {
-    tctx.fillStyle = '#d4af37'; tctx.beginPath();
-    rctx.fillStyle = '#f0d68a'; rctx.beginPath();
+    tctx.fillStyle = MT().terr; tctx.beginPath();
+    rctx.fillStyle = MT().ring; rctx.beginPath();
     live.forEach(s => { const [px, py] = P(s.lat, s.lng), r = D[s.id].L.r * ppm; tctx.moveTo(px + r, py); tctx.arc(px, py, r, 0, Math.PI * 2); rctx.moveTo(px + r + 1.6, py); rctx.arc(px, py, r + 1.6, 0, Math.PI * 2); });
     tctx.fill(); rctx.fill();
     rctx.globalCompositeOperation = 'destination-out'; rctx.drawImage(terr, 0, 0, W, H); rctx.globalCompositeOperation = 'source-over';
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.globalAlpha = G ? 0.22 : 0.17; ctx.drawImage(terr, 0, 0);
+    ctx.globalAlpha = MT().terrA; ctx.drawImage(terr, 0, 0);
     ctx.globalAlpha = 0.85; ctx.drawImage(ring, 0, 0);
     ctx.restore();
     ctx.strokeStyle = 'rgba(240,214,138,0.35)'; ctx.setLineDash([2, 4]); ctx.lineWidth = 1;
@@ -611,9 +611,9 @@ function paint() {
   if (!G) {
     const sb = steps.find(st => st * view.s >= 70) || 20000, len = sb * view.s;
     const bx = 14, by = H - 18;
-    ctx.strokeStyle = 'rgba(239,230,208,0.6)'; ctx.lineWidth = 1.5;
+    ctx.strokeStyle = MT().scale; ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.moveTo(bx, by - 5); ctx.lineTo(bx, by); ctx.lineTo(bx + len, by); ctx.lineTo(bx + len, by - 5); ctx.stroke();
-    ctx.fillStyle = 'rgba(239,230,208,0.7)'; ctx.font = '500 10px ' + fontB; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+    ctx.fillStyle = MT().scale; ctx.font = '500 10px ' + fontB; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
     ctx.fillText(sb >= 1000 ? (sb / 1000) + ' km' : sb + ' m', bx + 4, by - 3);
   }
 }
@@ -1220,7 +1220,7 @@ function nearest() {
 
 /* ---------- Google Maps ---------- */
 const GKEY = 'mce_gkey';
-const GSTYLE = [
+const GSTYLE_NIGHT = [
   { elementType: 'geometry', stylers: [{ color: '#17140f' }] },
   { elementType: 'labels.text.fill', stylers: [{ color: '#a69c86' }] },
   { elementType: 'labels.text.stroke', stylers: [{ color: '#0d0c0a' }] },
@@ -1235,6 +1235,60 @@ const GSTYLE = [
   { featureType: 'water', elementType: 'geometry', stylers: [{ color: '#0b1619' }] },
   { featureType: 'landscape.man_made', elementType: 'geometry', stylers: [{ color: '#1c1813' }] }
 ];
+// 古地図: parchment land, cream roads, sea-green water — bright enough to read streets at a glance
+const GSTYLE_DAY = [
+  { elementType: 'geometry', stylers: [{ color: '#ebe1c8' }] },
+  { elementType: 'labels.text.fill', stylers: [{ color: '#4a3a22' }] },
+  { elementType: 'labels.text.stroke', stylers: [{ color: '#f6efdc' }] },
+  { elementType: 'labels.icon', stylers: [{ saturation: -60 }] },
+  { featureType: 'administrative', elementType: 'geometry.stroke', stylers: [{ color: '#b9a57c' }] },
+  { featureType: 'landscape.man_made', elementType: 'geometry', stylers: [{ color: '#e2d5b6' }] },
+  { featureType: 'poi', elementType: 'labels', stylers: [{ visibility: 'off' }] },
+  { featureType: 'poi.business', stylers: [{ visibility: 'off' }] },
+  { featureType: 'poi.park', elementType: 'geometry', stylers: [{ color: '#c9d4a4' }] },
+  { featureType: 'road', elementType: 'geometry.fill', stylers: [{ color: '#fbf7ec' }] },
+  { featureType: 'road', elementType: 'geometry.stroke', stylers: [{ color: '#d2c19a' }] },
+  { featureType: 'road', elementType: 'labels.text.fill', stylers: [{ color: '#6b5a3c' }] },
+  { featureType: 'road.highway', elementType: 'geometry.fill', stylers: [{ color: '#f0cf8a' }] },
+  { featureType: 'road.highway', elementType: 'geometry.stroke', stylers: [{ color: '#c9a45a' }] },
+  { featureType: 'transit.line', elementType: 'geometry', stylers: [{ color: '#9c8866' }] },
+  { featureType: 'transit.station', elementType: 'labels.text.fill', stylers: [{ color: '#8b1a1a' }] },
+  { featureType: 'water', elementType: 'geometry', stylers: [{ color: '#a9c6c8' }] },
+  { featureType: 'water', elementType: 'labels.text.fill', stylers: [{ color: '#3f6266' }] }
+];
+// 夕暮れ: the same map at dusk — mid tones, light labels
+const GSTYLE_DUSK = [
+  { elementType: 'geometry', stylers: [{ color: '#4a4134' }] },
+  { elementType: 'labels.text.fill', stylers: [{ color: '#efe6d0' }] },
+  { elementType: 'labels.text.stroke', stylers: [{ color: '#2a241b' }] },
+  { elementType: 'labels.icon', stylers: [{ saturation: -80 }, { lightness: -10 }] },
+  { featureType: 'administrative', elementType: 'geometry.stroke', stylers: [{ color: '#7a6a4e' }] },
+  { featureType: 'landscape.man_made', elementType: 'geometry', stylers: [{ color: '#544a3b' }] },
+  { featureType: 'poi', elementType: 'labels', stylers: [{ visibility: 'off' }] },
+  { featureType: 'poi.business', stylers: [{ visibility: 'off' }] },
+  { featureType: 'poi.park', elementType: 'geometry', stylers: [{ color: '#4c5a3b' }] },
+  { featureType: 'road', elementType: 'geometry.fill', stylers: [{ color: '#7c6c50' }] },
+  { featureType: 'road', elementType: 'geometry.stroke', stylers: [{ color: '#3d3427' }] },
+  { featureType: 'road', elementType: 'labels.text.fill', stylers: [{ color: '#e6dcc4' }] },
+  { featureType: 'road.highway', elementType: 'geometry.fill', stylers: [{ color: '#b08a48' }] },
+  { featureType: 'transit.line', elementType: 'geometry', stylers: [{ color: '#8a7656' }] },
+  { featureType: 'transit.station', elementType: 'labels.text.fill', stylers: [{ color: '#f0d68a' }] },
+  { featureType: 'water', elementType: 'geometry', stylers: [{ color: '#2f4b55' }] }
+];
+const MAPTHEMES = {
+  kochizu: { name: '古地図（明るい）', style: GSTYLE_DAY, bg0: '#efe5cc', bg1: '#d9cba8', grid: 'rgba(110,80,30,0.13)', district: 'rgba(90,60,25,0.22)', terr: '#c99a1e', terrA: 0.3, ring: '#8a5d00', scale: 'rgba(60,40,15,0.75)' },
+  yugure: { name: '夕暮れ（中間）', style: GSTYLE_DUSK, bg0: '#4d4436', bg1: '#2f2920', grid: 'rgba(240,214,138,0.10)', district: 'rgba(239,230,208,0.16)', terr: '#e0b844', terrA: 0.26, ring: '#f6dc8e', scale: 'rgba(239,230,208,0.75)' },
+  yasen: { name: '夜戦（暗い）', style: GSTYLE_NIGHT, bg0: '#17140f', bg1: '#0b0a08', grid: 'rgba(212,175,55,0.07)', district: 'rgba(239,230,208,0.09)', terr: '#d4af37', terrA: 0.2, ring: '#f0d68a', scale: 'rgba(239,230,208,0.6)' }
+};
+let mapTheme = MAPTHEMES[lsGet('mce_maptheme')] ? lsGet('mce_maptheme') : 'kochizu';
+const MT = () => MAPTHEMES[mapTheme];
+function setMapTheme(k) {
+  if (!MAPTHEMES[k]) return;
+  mapTheme = k; lsSet('mce_maptheme', k);
+  if (G) G.map.setOptions({ styles: MT().style, backgroundColor: MT().bg0 });
+  $('#gmap').style.background = MT().bg0;
+  draw();
+}
 let mapStatus = '陣図（オフライン）';
 function loadGoogle() {
   const key = (lsGet(GKEY) || '').trim();
@@ -1250,10 +1304,10 @@ function loadGoogle() {
 }
 function initGoogle() {
   try {
-    const el = $('#gmap'); el.hidden = false;
+    const el = $('#gmap'); el.hidden = false; el.style.background = MT().bg0;
     const map = new google.maps.Map(el, {
-      center: { lat: 34.685, lng: 135.505 }, zoom: 14, styles: GSTYLE, disableDefaultUI: true,
-      gestureHandling: 'greedy', clickableIcons: false, backgroundColor: '#17140f'
+      center: { lat: 34.685, lng: 135.505 }, zoom: 14, styles: MT().style, disableDefaultUI: true,
+      gestureHandling: 'greedy', clickableIcons: false, backgroundColor: MT().bg0
     });
     class Ov extends google.maps.OverlayView { onAdd() {} draw() { draw(); } onRemove() {} }
     const ov = new Ov(); ov.setMap(map);
@@ -1455,6 +1509,7 @@ function renderMenu() {
   } else if (tab === 'data') {
     body.innerHTML =
       '<div><h3>地図</h3><p class="note">現在の地図：<b style="color:var(--paper)">' + mapStatus + '</b>。GoogleマップのAPIキーはこの端末にだけ保存されます。</p><input type="text" id="gk" placeholder="AIza…" autocomplete="off" spellcheck="false" style="margin-top:8px;font-size:12px"><div class="row" style="margin-top:8px"><button class="primary" id="gk-save">保存して再読み込み</button>' + (lsGet(GKEY) ? '<button class="ghost" id="gk-del">キーを削除</button>' : '') + '</div></div>' +
+      '<div><h3>地図の明るさ</h3><div class="row">' + Object.keys(MAPTHEMES).map(k => '<button class="' + (k === mapTheme ? 'primary' : 'ghost') + '" data-mt="' + k + '">' + MAPTHEMES[k].name + '</button>').join('') + '</div></div>' +
       '<div><h3>音と読み上げ</h3><div class="row"><button class="ghost" id="st-track">曲：' + TRACKS[bgmChoice()].name + '</button><button class="ghost" id="st-bgm">BGM：' + (lsGet('mce_bgm') === '0' ? '起動時は鳴らさない' : '起動時に鳴らす') + '</button><button class="ghost" id="st-voice">戦況の読み上げ：' + (lsGet('mce_voice') === '0' ? 'オフ' : 'オン') + '</button></div><p class="note" style="margin-top:6px">BGMは最初に画面に触れたときに始まります（ブラウザの決まりで、触れる前は音を出せません）。読み上げは、参戦や城の奪い合いを声で知らせます。</p></div>' +
       '<div><h3>保存先</h3><p class="note">現在の保存先：<b style="color:var(--paper)">' + storeMode + '</b>。出陣は記録した瞬間に保存されます。</p>' +
         (window.EMP_WAR ? '<p class="note" style="margin-top:6px">' + EMP_WAR.backupStatus() + '</p>' : '') + '</div>' +
@@ -1463,6 +1518,7 @@ function renderMenu() {
       '<div><h3>天下布武やり直し</h3><p class="note">すべての城と戦歴を初期状態に戻します。元に戻せません。</p><div class="row" style="margin-top:8px"><button class="ghost danger" id="rs">' + ['全データを消去する', '本当に消去しますか？', '最終確認：押すと消去'][resetStage] + '</button>' + (resetStage ? '<button class="ghost" id="rs-no">やめる</button>' : '') + '</div></div>';
     $('#ex').value = JSON.stringify(state);
     $('#gk').value = lsGet(GKEY) || '';
+    body.querySelectorAll('[data-mt]').forEach(b => b.onclick = () => { setMapTheme(b.dataset.mt); renderMenu(); });
     $('#st-track').onclick = () => { const next = bgmChoice() === 'suno' ? 'synth' : 'suno'; lsSet('mce_bgm_track', next); const was = bgmOn; bgmStop(); if (was) setTimeout(bgmStart, 650); renderMenu(); };
     $('#st-bgm').onclick = () => { const off = lsGet('mce_bgm') !== '0'; lsSet('mce_bgm', off ? '0' : '1'); if (off) bgmStop(); else bgmStart(); renderMenu(); };
     $('#st-voice').onclick = () => { const off = lsGet('mce_voice') !== '0'; lsSet('mce_voice', off ? '0' : '1'); if (!off) speak('読み上げをオンにしました'); renderMenu(); };
@@ -1828,6 +1884,6 @@ if (lsGet('mce_tut_done') === '1') startGeo();
 })();
 </script>
 
-<script type="module" src="war.js?v=20261104194946"></script>
+<script type="module" src="war.js?v=20261127184833"></script>
 </body>
 </html>
